@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TG LeadGen</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dash-body">
+
+    <!-- Header -->
+    <header class="dash-header">
+        <div class="dash-logo">⚡ TG LeadGen</div>
+        <div class="dash-user">
+            <span id="user-phone" class="user-phone">—</span>
+            <button class="btn-logout" onclick="Dashboard.logout()">Выйти</button>
+        </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="dash-tabs">
+        <button class="tab-btn active" data-tab="scan" onclick="Dashboard.switchTab('scan')">Сканирование</button>
+        <button class="tab-btn" data-tab="analytics" onclick="Dashboard.switchTab('analytics')">Аналитика</button>
+    </div>
+
+    <!-- Main -->
+    <main class="dash-main">
+
+        <!-- Scan Tab -->
+        <div id="tab-scan" class="tab-content">
+            <div class="dash-grid">
+
+                <!-- Keywords panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Ключевые слова</h3>
+                        <button class="btn-sm" onclick="Dashboard.saveKeywords()">Сохранить</button>
+                    </div>
+                    <p class="panel-hint">Одно слово или фраза на строку</p>
+                    <textarea id="keywords-area" class="keywords-textarea" placeholder="репетитор&#10;математика&#10;алгебра..."></textarea>
+                    <div id="kw-save-msg" class="save-msg hidden">✓ Сохранено</div>
+                </div>
+
+                <!-- Settings panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Настройки</h3>
+                    </div>
+
+                    <div class="setting-group">
+                        <label>Целевая группа / канал</label>
+                        <select id="target-group" class="select-input">
+                            <option value="">— Загрузка... —</option>
+                        </select>
+                        <button class="btn-sm-ghost" onclick="Dashboard.loadGroups()">↻ Обновить</button>
+                    </div>
+
+                    <div class="setting-group">
+                        <label>Лимит сообщений: <strong id="limit-val">50</strong></label>
+                        <input id="limit-slider" type="range" min="10" max="500" step="10" value="50"
+                               oninput="document.getElementById('limit-val').textContent = this.value"
+                               class="slider">
+                        <div class="slider-labels"><span>10</span><span>500</span></div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="checkbox-label">
+                            <input id="skip-duplicates" type="checkbox" checked>
+                            <span class="checkmark"></span>
+                            Пропускать ранее пересланные сообщения
+                        </label>
+                    </div>
+
+                    <div class="setting-group">
+                        <label>Сообщения с даты <span class="hint-text">(оставь пустым — без ограничения)</span></label>
+                        <input id="date-from" type="date" class="date-input">
+                    </div>
+
+                    <!-- Control -->
+                    <div class="scan-control">
+                        <button id="btn-scan" class="btn-scan" onclick="Dashboard.toggleScan()">
+                            ▶ Запустить сканирование
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat list panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <h3>Список чатов для сканирования</h3>
+                        <span id="chat-count-badge" class="count-badge hidden">0</span>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <label class="btn-sm" style="cursor:pointer;">
+                            Загрузить .txt
+                            <input id="chat-file-input" type="file" accept=".txt" style="display:none" onchange="Dashboard.uploadChatFile(this)">
+                        </label>
+                        <button class="btn-sm-ghost" id="btn-clear-chats" onclick="Dashboard.clearChatList()">Очистить</button>
+                    </div>
+                </div>
+                <p class="panel-hint">Один чат на строку: <code>@username</code>, <code>t.me/link</code> или числовой ID. Используется вместе с глобальным поиском.</p>
+                <div id="chat-list-preview" class="chat-list-preview">
+                    <p class="empty-hint">Список не загружен — будет использован только глобальный поиск</p>
+                </div>
+                <div id="chat-upload-msg" class="save-msg hidden"></div>
+            </div>
+
+            <!-- Progress + Messages feed (2 columns) -->
+            <div class="dash-grid">
+
+                <!-- Progress panel -->
+                <div id="progress-panel" class="panel progress-panel">
+                    <div class="panel-header">
+                        <h3>Прогресс</h3>
+                        <span id="scan-idle-hint" class="idle-hint">Ожидание запуска</span>
+                    </div>
+                    <div class="progress-stats">
+                        <div class="progress-stat">
+                            <span class="stat-num" id="prog-forwarded">0</span>
+                            <span class="stat-label">Переслано</span>
+                        </div>
+                        <div class="progress-stat">
+                            <span class="stat-num" id="prog-scanned">0</span>
+                            <span class="stat-label">Найдено</span>
+                        </div>
+                    </div>
+                    <div class="progress-phase" id="prog-phase"></div>
+                    <div class="progress-keyword" id="prog-keyword-row" style="display:none">
+                        Ищу: <span id="prog-keyword">—</span>
+                    </div>
+                    <div id="prog-error" class="error-msg hidden"></div>
+                </div>
+
+                <!-- Messages feed -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <h3>Найденные сообщения</h3>
+                            <span id="msg-count-badge" class="count-badge hidden">0</span>
+                        </div>
+                        <button class="btn-sm-ghost" onclick="Dashboard.clearFoundMessages()">Очистить</button>
+                    </div>
+                    <div id="found-messages-list" class="found-messages-list">
+                        <p class="empty-hint">Сообщения появятся здесь во время сканирования</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="tab-analytics" class="tab-content hidden">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-big" id="stat-total">—</div>
+                    <div class="stat-title">Всего переслано</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-big" id="stat-today">—</div>
+                    <div class="stat-title">Сегодня</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-big" id="stat-keywords">—</div>
+                    <div class="stat-title">Ключевых слов</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Последние пересылки</h3>
+                    <button class="btn-sm-ghost" onclick="Dashboard.loadAnalytics()">↻</button>
+                </div>
+                <div id="recent-list" class="recent-list">
+                    <p class="empty-hint">Нет данных</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

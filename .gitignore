@@ -1,0 +1,29 @@
+# Сессия Telegram (содержит токен авторизации — никогда не заливать!)
+sessions/
+
+# База данных (содержит API ключи и номер телефона)
+data.db
+
+# Списки чатов (личные данные)
+chats.txt
+chats2.txt
+
+# Python кэш
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Другие проекты в этой папке
+hotel_bot.py
+minesweeper.html
+gif_editor/
+phystech-dating/
+baseline_li_whole_kurgan/
+Leadgen/
+
+# Claude
+.claude/
+
+# Прочее
+*.session

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TG LeadGen — Вход</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth-body">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <div class="logo-icon">⚡</div>
+            <h1>TG LeadGen</h1>
+            <p>Поиск клиентов в Telegram</p>
+        </div>
+
+        <!-- Step 1 -->
+        <div id="step-credentials" class="auth-step">
+            <h2>Подключение аккаунта</h2>
+            <div class="form-group">
+                <label>API ID</label>
+                <input id="api-id" type="text" placeholder="12345678" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>API HASH</label>
+                <input id="api-hash" type="text" placeholder="0123456789abcdef0123456789abcdef" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Номер телефона</label>
+                <input id="phone" type="text" placeholder="+79001234567">
+                <span class="hint">Получить API ID и HASH: <a href="https://my.telegram.org/apps" target="_blank">my.telegram.org/apps</a></span>
+            </div>
+            <div id="err-credentials" class="error-msg hidden"></div>
+            <button class="btn-primary" onclick="Auth.sendCode()">Получить код →</button>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="step-code" class="auth-step hidden">
+            <h2>Код подтверждения</h2>
+            <p class="step-hint">Код отправлен в ваш Telegram</p>
+            <div class="form-group">
+                <label>Введите код</label>
+                <input id="code" type="text" placeholder="12345" maxlength="6" autocomplete="one-time-code">
+            </div>
+            <div id="err-code" class="error-msg hidden"></div>
+            <button class="btn-primary" onclick="Auth.verifyCode()">Войти</button>
+            <button class="btn-ghost" onclick="Auth.back()">← Назад</button>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="step-2fa" class="auth-step hidden">
+            <h2>Двухфакторная аутентификация</h2>
+            <p class="step-hint">Введите пароль облачного шифрования</p>
+            <div class="form-group">
+                <label>Пароль 2FA</label>
+                <input id="password-2fa" type="password" placeholder="••••••••">
+            </div>
+            <div id="err-2fa" class="error-msg hidden"></div>
+            <button class="btn-primary" onclick="Auth.verify2FA()">Подтвердить</button>
+        </div>
+    </div>
+    <script src="/static/script.js"></script>
+</body>
+</html>

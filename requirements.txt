@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+telethon
+aiosqlite
+jinja2
+python-multipart
