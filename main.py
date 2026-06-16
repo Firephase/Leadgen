@@ -36,12 +36,12 @@ templates = Jinja2Templates(directory="templates")
 async def root(request: Request):
     if await tg.is_authorized():
         return RedirectResponse("/dashboard")
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request, "index.html")
 
 
 @app.get("/dashboard")
 async def dashboard(request: Request):
-    return templates.TemplateResponse("dashboard.html", {"request": request})
+    return templates.TemplateResponse(request, "dashboard.html")
 
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
